@@ -101,6 +101,28 @@ fi
 
 . "${bin}/common.sh"
 
+# The hive interpreter must run on the same JVM as Hive (the Hive JDBC driver may need
+# a newer Java than Zeppelin), so ask ad-runtime-utils for the HIVE service JVM.
+# JAVA_HOME inherited from the Zeppelin server is dropped, otherwise detection is skipped.
+BIGTOP_DETECT_JAVAHOME="${BIGTOP_DETECT_JAVAHOME:-/usr/lib/bigtop-utils/bigtop-detect-javahome}"
+if [[ "${INTERPRETER_SETTING_NAME}" == "hive" && -r "${BIGTOP_DETECT_JAVAHOME}" ]]; then
+  INHERITED_JAVA_HOME="${JAVA_HOME}"
+  unset JAVA_HOME
+  if ADH_SERVICE_NAME=HIVE . "${BIGTOP_DETECT_JAVAHOME}" && [[ -x "${JAVA_HOME}/bin/java" ]]; then
+    echo "Using JAVA_HOME=${JAVA_HOME} detected for ADH service HIVE"
+  else
+    echo "Failed to detect JAVA_HOME for ADH service HIVE, using ${INHERITED_JAVA_HOME}"
+    JAVA_HOME="${INHERITED_JAVA_HOME}"
+  fi
+  export JAVA_HOME
+  if [[ -n "${JAVA_HOME}" ]]; then
+    ZEPPELIN_RUNNER="${JAVA_HOME}/bin/java"
+  else
+    ZEPPELIN_RUNNER=java
+  fi
+  export ZEPPELIN_RUNNER
+fi
+
 check_java_version
 
 ZEPPELIN_INTERPRETER_API_JAR=$(find "${ZEPPELIN_HOME}/interpreter" -name 'zeppelin-interpreter-shaded-*.jar')
