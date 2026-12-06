@@ -16,7 +16,7 @@ permissions:
   packages: read
 
 env:
-  JAVA_VERSION: '17'
+  JAVA_VERSION: '21'
   MAVEN_ARGS: -B -V -e -ntp
   MAVEN_OPTS: -Xmx4g -XX:ReservedCodeCacheSize=1g -XX:MaxMetaspaceSize=2g
   ZEPPELIN_HELIUM_REGISTRY: helium
