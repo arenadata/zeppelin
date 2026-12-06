@@ -61,15 +61,18 @@ class ResourceTest {
     assertEquals(true, r.invokeMethod("startsWith", new ArrayList<>(Arrays.asList("obj"))));
   }
 
-  @Test
-  void testInvokeMethod_shouldNotAbleToInvokeMethodWithTypeInference()
-      throws ClassNotFoundException, NoSuchMethodException, InvocationTargetException,
-      IllegalAccessException {
-    assertThrows(ClassNotFoundException.class, () -> {
-      Resource r = new Resource(null, new ResourceId("pool1", "name1"), "object");
-      r.invokeMethod("indexOf", new Object[] { "ct", 3, 4 });
-    });
+  private static class Echo {
+    public String echo(String value) {
+      return value;
+    }
+  }
 
+  @Test
+  void testInvokeMethod_rejectsWrongParameterCountWithTypeInference() throws ClassNotFoundException {
+    Resource r = new Resource(null, new ResourceId("pool1", "name1"), new Echo());
+    assertEquals("hello", r.invokeMethod("echo", new Object[] {"hello"}));
+    assertThrows(ClassNotFoundException.class,
+        () -> r.invokeMethod("echo", new Object[] {"hello", "world"}));
   }
 
     @Test
