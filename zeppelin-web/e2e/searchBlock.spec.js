@@ -86,29 +86,43 @@ describe('Search block e2e Test', function() {
     inputElem.sendKeys(protractor.Key.BACK_SPACE)
   }
 
-  let checkFind = function(findInput, text, expectedMatchesCount) {
-    cleanInput(findInput)
-    findInput.sendKeys(text)
-    let matchesCount = element(by.xpath('//div[contains(@class, "search-group")]' +
-      '//span[contains(@class, "after-input")]'))
-    matchesCount.getText().then(function(text) {
-    expect(text.indexOf((expectedMatchesCount === 0 ? 0 : 1) + ' of ' +
-      expectedMatchesCount) !== -1).toBe(true)
+  let checkMatchesElement = function(elem, current, amount) {
+    let expected = current + ' of ' + amount
+    let lastText
+    browser.wait(function() {
+      return elem.getText().then(function(text) {
+        lastText = text
+        return text === expected
+      })
+    }, 15000).catch(function(error) {
+      error.message += '; expected "' + expected + '", last counter text: ' + JSON.stringify(lastText)
+      throw error
     })
   }
 
-  let makeTestParagraphs = function() {
-    waitVisibility(element(by.repeater('currentParagraph in note.paragraphs')))
-    browser.switchTo().activeElement().sendKeys(testData.textInFirstP)
-    let addBelow = element(
-      by.xpath('//div[@class="new-paragraph last-paragraph" and @ng-click="insertNew(\'below\');"]'))
-    clickAndWait(addBelow)
-    browser.switchTo().activeElement().sendKeys(testData.textInSecondP)
+  let checkFind = function(findInput, text, expectedMatchesCount) {
+    cleanInput(findInput)
+    findInput.sendKeys(text)
+    checkMatchesElement(getMatchesElement(), expectedMatchesCount === 0 ? 0 : 1, expectedMatchesCount)
   }
 
-  let checkMatchesElement = function(elem, current, amount) {
-    elem.getText().then(function(text) {
-      expect(text.indexOf(current + ' of ' + amount) !== -1).toBe(true)})
+  let fillParagraph = function(index, text) {
+    let editor = element.all(by.css('code-editor .ace_editor')).get(index)
+    browser.wait(protractor.ExpectedConditions.visibilityOf(editor), 15000,
+      'Paragraph editor ' + index + ' did not appear')
+    editor.click()
+    editor.element(by.css('.ace_text-input')).sendKeys(text)
+    browser.wait(protractor.ExpectedConditions.textToBePresentInElement(
+      editor.element(by.css('.ace_text-layer')), text), 15000,
+      'Paragraph editor ' + index + ' did not display its text')
+  }
+
+  let makeTestParagraphs = function() {
+    fillParagraph(0, testData.textInFirstP)
+    let addBelow = element(
+      by.xpath('//div[@class="new-paragraph last-paragraph" and @ng-click="insertNew(\'below\');"]'))
+    clickOn(addBelow)
+    fillParagraph(1, testData.textInSecondP)
   }
 
   let sendKeysToInput = function(input, keys) {

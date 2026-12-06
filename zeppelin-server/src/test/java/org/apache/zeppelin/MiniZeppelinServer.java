@@ -318,6 +318,7 @@ public class MiniZeppelinServer implements AutoCloseable {
   @Override
   public void close() throws Exception {
     shutDown();
+    ServiceLocatorFactory.getInstance().destroy(serviceLocator);
     FileUtils.deleteDirectory(zeppelinHome);
   }
 
