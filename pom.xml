@@ -24,7 +24,7 @@
   <groupId>org.apache.zeppelin</groupId>
   <artifactId>zeppelin</artifactId>
   <packaging>pom</packaging>
-  <version>0.12.0.3-4.5.0-2</version>
+  <version>0.12.0.4-4.6.0-0-SNAPSHOT</version>
   <name>Zeppelin</name>
   <description>Zeppelin project</description>
   <url>https://zeppelin.apache.org</url>
@@ -107,6 +107,7 @@
   </repositories>
 
   <properties>
+    <curator.version>5.9.0.4-4.6.0-0-SNAPSHOT</curator.version>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <extraJavaTestArgs></extraJavaTestArgs>
 
@@ -130,12 +131,12 @@
     <slf4j.version>1.7.35</slf4j.version>
     <reload4j.version>1.2.25</reload4j.version>
     <log4j2.version>2.25.3</log4j2.version>
-    <libthrift.version>0.16.0</libthrift.version>
+    <libthrift.version>0.25.0</libthrift.version>
     <flexmark.all.version>0.62.2</flexmark.all.version>
     <gson.version>2.8.9</gson.version>
     <gson-extras.version>0.2.2</gson-extras.version>
     <org-json.version>20240205</org-json.version>
-    <jackson.version>2.18.10</jackson.version>
+    <jackson.version>2.18.13</jackson.version>
     <jetty.version>9.4.58.1</jetty.version>
     <jakarta.activation.version>1.2.2</jakarta.activation.version>
     <jakarta.xml.bind.version>2.3.3</jakarta.xml.bind.version>
@@ -154,14 +155,14 @@
     <shiro.version>1.13.0</shiro.version>
     <bouncycastle.version>1.86</bouncycastle.version>
     <bouncycastle.jdk15on.version>1.70</bouncycastle.jdk15on.version>
-    <netty.version>4.1.137.Final</netty.version>
-    <mina.version>2.0.29</mina.version>
+    <netty.version>4.1.142.Final</netty.version>
+    <mina.version>2.0.31</mina.version>
     <maven.version>3.6.3</maven.version>
     <dropwizard.version>4.1.14</dropwizard.version>
-    <micrometer.version>1.12.13</micrometer.version>
+    <micrometer.version>1.17.1</micrometer.version>
     <findbugs.jsr305.version>3.0.2</findbugs.jsr305.version>
 
-    <hadoop.version>3.4.3.3-4.5.0-2</hadoop.version>
+    <hadoop.version>3.4.3.4-4.6.0-0-SNAPSHOT</hadoop.version>
     <hadoop.deps.scope>provided</hadoop.deps.scope>
 
     <quartz.scheduler.version>2.3.2</quartz.scheduler.version>
@@ -173,7 +174,7 @@
     <ion.java.version>1.11.11</ion.java.version>
     <google.oauth.client.version>1.39.0</google.oauth.client.version>
     <protobuf.version>3.25.9</protobuf.version>
-    <grpc.version>1.55.1</grpc.version>
+    <grpc.version>1.86.0</grpc.version>
     <google.errorprone.version>2.14.0</google.errorprone.version>
 
     <!-- test library versions -->
@@ -214,6 +215,98 @@
 
   <dependencyManagement>
     <dependencies>
+      <dependency>
+        <groupId>org.apache.curator</groupId>
+        <artifactId>curator-client</artifactId>
+        <version>${curator.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.apache.curator</groupId>
+        <artifactId>curator-framework</artifactId>
+        <version>${curator.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.apache.curator</groupId>
+        <artifactId>curator-recipes</artifactId>
+        <version>${curator.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.apache.httpcomponents.client5</groupId>
+        <artifactId>httpclient5</artifactId>
+        <version>5.6.4</version>
+      </dependency>
+      <dependency>
+        <groupId>org.apache.httpcomponents.core5</groupId>
+        <artifactId>httpcore5</artifactId>
+        <version>5.4.4</version>
+      </dependency>
+      <dependency>
+        <groupId>org.apache.httpcomponents.core5</groupId>
+        <artifactId>httpcore5-h2</artifactId>
+        <version>5.4.4</version>
+      </dependency>
+      <dependency>
+        <groupId>io.airlift</groupId>
+        <artifactId>aircompressor</artifactId>
+        <version>2.0.3</version>
+      </dependency>
+      <dependency>
+        <groupId>commons-beanutils</groupId>
+        <artifactId>commons-beanutils</artifactId>
+        <version>1.11.0</version>
+      </dependency>
+      <dependency>
+        <groupId>com.google.guava</groupId>
+        <artifactId>guava</artifactId>
+        <version>33.7.2-jre</version>
+      </dependency>
+      <dependency>
+        <groupId>org.xerial.snappy</groupId>
+        <artifactId>snappy-java</artifactId>
+        <version>1.1.10.12</version>
+      </dependency>
+      <dependency>
+        <groupId>at.yawk.lz4</groupId>
+        <artifactId>lz4-java</artifactId>
+        <version>1.11.4</version>
+      </dependency>
+      <dependency>
+        <groupId>com.rabbitmq</groupId>
+        <artifactId>amqp-client</artifactId>
+        <version>5.38.0</version>
+      </dependency>
+      <dependency>
+        <groupId>com.google.protobuf</groupId>
+        <artifactId>protobuf-java</artifactId>
+        <version>3.25.9</version>
+      </dependency>
+      <dependency>
+        <groupId>org.apache.ivy</groupId>
+        <artifactId>ivy</artifactId>
+        <version>2.5.3</version>
+      </dependency>
+      <dependency>
+        <groupId>com.squareup.okhttp3</groupId>
+        <artifactId>okhttp-bom</artifactId>
+        <version>4.12.0</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+      <dependency>
+        <groupId>com.squareup.okio</groupId>
+        <artifactId>okio</artifactId>
+        <version>3.8.0</version>
+      </dependency>
+      <dependency>
+        <groupId>com.squareup.okio</groupId>
+        <artifactId>okio-jvm</artifactId>
+        <version>3.8.0</version>
+      </dependency>
+      <dependency>
+        <groupId>org.apache.directory.api</groupId>
+        <artifactId>api-ldap-model</artifactId>
+        <version>1.0.3</version>
+      </dependency>
       <!-- markdown -->
       <dependency>
         <groupId>com.vladsch.flexmark</groupId>
@@ -583,12 +676,12 @@
       <dependency>
         <groupId>org.apache.zookeeper</groupId>
         <artifactId>zookeeper</artifactId>
-        <version>3.9.5.3-4.5.0-2</version>
+        <version>3.9.5.4-4.6.0-0-SNAPSHOT</version>
       </dependency>
       <dependency>
         <groupId>org.apache.zookeeper</groupId>
         <artifactId>zookeeper-jute</artifactId>
-        <version>3.9.5.3-4.5.0-2</version>
+        <version>3.9.5.4-4.6.0-0-SNAPSHOT</version>
       </dependency>
     </dependencies>
   </dependencyManagement>

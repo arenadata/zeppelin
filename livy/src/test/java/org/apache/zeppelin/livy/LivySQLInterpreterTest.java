@@ -17,15 +17,21 @@
 
 package org.apache.zeppelin.livy;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.OutputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.security.KeyStore;
 import java.util.List;
 import java.util.Properties;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 /**
  * Unit test for LivySQLInterpreter.
@@ -42,6 +48,29 @@ class LivySQLInterpreterTest {
     properties.setProperty("zeppelin.livy.spark.sql.maxResult", "3");
     properties.setProperty("zeppelin.livy.http.headers", "HEADER_1: VALUE_1_${HOME}");
     sqlInterpreter = new LivySparkSQLInterpreter(properties);
+  }
+
+  @Test
+  void createLivyRestClients(@TempDir Path tempDir) throws Exception {
+    Path store = tempDir.resolve("empty.jks");
+    String password = "test-store";
+    KeyStore trustStore = KeyStore.getInstance("JKS");
+    trustStore.load(null, null);
+    try (OutputStream out = Files.newOutputStream(store)) {
+      trustStore.store(out, password.toCharArray());
+    }
+    for (String scheme : new String[]{"http", "https"}) {
+      Properties props = new Properties();
+      props.setProperty("zeppelin.livy.url", scheme + "://localhost:8998");
+      props.setProperty("zeppelin.livy.spark.sql.maxResult", "3");
+      props.setProperty("zeppelin.livy.ssl.trustStore", store.toString());
+      props.setProperty("zeppelin.livy.ssl.trustStoreType", "JKS");
+      props.setProperty("zeppelin.livy.ssl.trustStorePassword", password);
+      assertDoesNotThrow(() -> new LivySparkSQLInterpreter(props));
+      props.setProperty("zeppelin.livy.keytab", "test.keytab");
+      props.setProperty("zeppelin.livy.principal", "test@EXAMPLE.INVALID");
+      assertDoesNotThrow(() -> new LivySparkSQLInterpreter(props));
+    }
   }
 
   @Test

@@ -44,6 +44,7 @@ import javax.naming.ldap.Control;
 import javax.naming.ldap.LdapContext;
 import javax.naming.ldap.LdapName;
 import javax.naming.ldap.PagedResultsControl;
+import javax.naming.ldap.Rdn;
 import org.apache.hadoop.conf.Configuration;
 import org.apache.hadoop.security.alias.CredentialProvider;
 import org.apache.hadoop.security.alias.CredentialProviderFactory;
@@ -363,7 +364,8 @@ public class LdapRealm extends DefaultLdapRealm {
           searchResultEnum = ldapCtx.search(
               getGroupSearchBase(),
               String.format(
-                  MATCHING_RULE_IN_CHAIN_FORMAT, groupObjectClass, memberAttribute, userDn),
+                  MATCHING_RULE_IN_CHAIN_FORMAT, groupObjectClass, memberAttribute, "{0}"),
+              new Object[]{userDn},
               searchControls);
           while (searchResultEnum != null && searchResultEnum.hasMore()) {
             // searchResults contains all the groups in search scope
@@ -386,15 +388,14 @@ public class LdapRealm extends DefaultLdapRealm {
 
           // If group search filter is defined in Shiro config, then use it
           if (groupSearchFilter != null) {
-            searchFilter = expandTemplate(groupSearchFilter, userName);
-            //searchFilter = String.format("%1$s", groupSearchFilter);
+            searchFilter = groupSearchFilter;
           }
           LOGGER.debug("Group SearchBase|SearchFilter|GroupSearchScope: " + "{}|{}|{}",
               getGroupSearchBase(), searchFilter, groupSearchScope);
-          searchResultEnum = ldapCtx.search(
-              getGroupSearchBase(),
-              searchFilter,
-              searchControls);
+          searchResultEnum = groupSearchFilter == null
+              ? ldapCtx.search(getGroupSearchBase(), searchFilter, searchControls)
+              : ldapCtx.search(getGroupSearchBase(), searchFilter, new Object[]{userName},
+                  searchControls);
           while (searchResultEnum != null && searchResultEnum.hasMore()) {
             // searchResults contains all the groups in search scope
             numResults++;
@@ -501,7 +502,10 @@ public class LdapRealm extends DefaultLdapRealm {
   }
 
   private String memberDn(String attrValue) {
-    return memberAttributeValuePrefix + attrValue + memberAttributeValueSuffix;
+    if (memberAttributeValuePrefix.isEmpty() && memberAttributeValueSuffix.isEmpty()) {
+      return attrValue;
+    }
+    return memberAttributeValuePrefix + Rdn.escapeValue(attrValue) + memberAttributeValueSuffix;
   }
 
   public Map<String, String> getListRoles() {
@@ -886,24 +890,23 @@ public class LdapRealm extends DefaultLdapRealm {
     // If not searching use the userDnTemplate and return.
     if ((userSearchBase == null || userSearchBase.isEmpty()) || (userSearchAttributeName == null
         && userSearchFilter == null && !"object".equalsIgnoreCase(userSearchScope))) {
-      userDn = expandTemplate(userDnTemplate, matchedPrincipal);
+      userDn = expandDnTemplate(userDnTemplate, matchedPrincipal);
       LOGGER.debug("LDAP UserDN and Principal: {},{}", userDn, principal);
       return userDn;
     }
 
     // Create the searchBase and searchFilter from config.
-    String searchBase = expandTemplate(getUserSearchBase(), matchedPrincipal);
+    String searchBase = expandDnTemplate(userSearchBase, matchedPrincipal);
     String searchFilter;
     if (userSearchFilter == null) {
       if (userSearchAttributeName == null) {
         searchFilter = String.format("(objectclass=%1$s)", getUserObjectClass());
       } else {
         searchFilter = String.format("(&(objectclass=%1$s)(%2$s=%3$s))", getUserObjectClass(),
-            userSearchAttributeName, expandTemplate(getUserSearchAttributeTemplate(),
-                matchedPrincipal));
+            userSearchAttributeName, getUserSearchAttributeTemplate());
       }
     } else {
-      searchFilter = expandTemplate(userSearchFilter, matchedPrincipal);
+      searchFilter = userSearchFilter;
     }
     SearchControls searchControls = getUserSearchControls();
 
@@ -913,7 +916,9 @@ public class LdapRealm extends DefaultLdapRealm {
     try {
       systemLdapCtx = getContextFactory().getSystemLdapContext();
       LOGGER.debug("SearchBase,SearchFilter,UserSearchScope: {},{},{}", searchBase, searchFilter, userSearchScope);
-      searchResultEnum = systemLdapCtx.search(searchBase, searchFilter, searchControls);
+      // Filter arguments have their own encoding, handled by JNDI.
+      searchResultEnum = systemLdapCtx.search(searchBase, searchFilter,
+          new Object[]{matchedPrincipal}, searchControls);
       // SearchResults contains all the entries in search scope
       if (searchResultEnum.hasMore()) {
         SearchResult searchResult = searchResultEnum.next();
@@ -1021,6 +1026,12 @@ public class LdapRealm extends DefaultLdapRealm {
     return new SimpleAuthenticationInfo(token.getPrincipal(),
         credentialsHash.toHex(), credentialsHash.getSalt(),
         getName());
+  }
+
+  private static String expandDnTemplate(String template, String value) {
+    // A bare {0} already denotes a complete name.
+    return MEMBER_SUBSTITUTION_TOKEN.equals(template) ? value
+        : expandTemplate(template, Rdn.escapeValue(value));
   }
 
   protected static final String expandTemplate(final String template, final String input) {

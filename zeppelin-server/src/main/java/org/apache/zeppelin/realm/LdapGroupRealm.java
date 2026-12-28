@@ -35,12 +35,20 @@ import javax.naming.directory.Attributes;
 import javax.naming.directory.SearchControls;
 import javax.naming.directory.SearchResult;
 import javax.naming.ldap.LdapContext;
+import javax.naming.ldap.Rdn;
 
 /**
  * Created for org.apache.zeppelin.server.
  */
 public class LdapGroupRealm extends DefaultLdapRealm {
   private static final Logger LOGGER = LoggerFactory.getLogger(LdapGroupRealm.class);
+
+  @Override
+  protected String getUserDn(String principal) {
+    String template = super.getUserDn("{0}");
+    return super.getUserDn(principal == null || "{0}".equals(template)
+        ? principal : Rdn.escapeValue(principal));
+  }
 
   @Override
   public AuthorizationInfo queryForAuthorizationInfo(PrincipalCollection principals,
@@ -60,7 +68,8 @@ public class LdapGroupRealm extends DefaultLdapRealm {
       searchCtls.setSearchScope(SearchControls.SUBTREE_SCOPE);
 
       String searchFilter = "(&(objectClass=groupOfNames)(member=" + userDnTemplate + "))";
-      Object[] searchArguments = new Object[]{username};
+      Object[] searchArguments = new Object[]{
+          "{0}".equals(userDnTemplate) ? username : Rdn.escapeValue(username)};
 
       NamingEnumeration<?> answer = ldapContext.search(
           String.valueOf(ldapContext.getEnvironment().get("ldap.searchBase")),

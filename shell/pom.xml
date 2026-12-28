@@ -23,7 +23,7 @@
   <parent>
     <artifactId>zeppelin-interpreter-parent</artifactId>
     <groupId>org.apache.zeppelin</groupId>
-    <version>0.12.0.3-4.5.0-2</version>
+    <version>0.12.0.4-4.6.0-0-SNAPSHOT</version>
     <relativePath>../zeppelin-interpreter-parent/pom.xml</relativePath>
   </parent>
 
@@ -37,7 +37,7 @@
     <!--library versions -->
     <pty4j.version>0.13.10</pty4j.version>
     <jinjava.version>2.7.6</jinjava.version>
-    <guava.version>33.5.0-jre</guava.version>
+    <guava.version>33.7.2-jre</guava.version>
   </properties>
 
   <dependencies>

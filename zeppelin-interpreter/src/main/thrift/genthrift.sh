@@ -19,10 +19,10 @@
 
 rm -rf gen-java
 rm -rf ../java/org/apache/zeppelin/interpreter/thrift
-thrift --gen java RemoteInterpreterService.thrift
-thrift --gen java RemoteInterpreterEventService.thrift
+thrift --gen java:generated_annotations=suppress RemoteInterpreterService.thrift
+thrift --gen java:generated_annotations=suppress RemoteInterpreterEventService.thrift
 for file in gen-java/org/apache/zeppelin/interpreter/thrift/* ; do
-  cat java_license_header.txt ${file} > ${file}.tmp
+  cat java_license_header.txt "${file}" | sed 's/[[:blank:]]*$//' > ${file}.tmp
   mv -f ${file}.tmp ${file}
 done
 mv gen-java/org/apache/zeppelin/interpreter/thrift ../java/org/apache/zeppelin/interpreter/thrift

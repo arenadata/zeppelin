@@ -255,12 +255,12 @@ public class ActiveDirectoryGroupRealm extends AbstractLdapRealm {
     searchCtls.setSearchScope(SearchControls.SUBTREE_SCOPE);
     searchCtls.setCountLimit(numUsersToFetch);
 
-    String searchFilter = String.format("(&(objectClass=*)(%s=*%s*))", this.getUserSearchAttributeName(), containString);
+    String searchFilter = String.format("(&(objectClass=*)(%s=*%s*))",
+        LdapFilterEncoder.escapeFilterValue(this.getUserSearchAttributeName()),
+        LdapFilterEncoder.escapeFilterValue(containString));
 
-    Object[] searchArguments = new Object[]{containString};
-
+    // The filter is already encoded. Keep literal braces out of JNDI argument substitution.
     NamingEnumeration<SearchResult> answer = ldapContext.search(searchBase, searchFilter,
-        searchArguments,
         searchCtls);
 
     while (answer.hasMoreElements()) {
@@ -301,10 +301,10 @@ public class ActiveDirectoryGroupRealm extends AbstractLdapRealm {
       userPrincipalName = userPrincipalName.split("@")[0];
     }
 
-    String searchFilter = String.format("(&(objectClass=*)(%s=%s))", this.getUserSearchAttributeName(), userPrincipalName);
-    Object[] searchArguments = new Object[]{userPrincipalName};
-
-    NamingEnumeration<SearchResult> answer = ldapContext.search(searchBase, searchFilter, searchArguments,
+    String searchFilter = String.format("(&(objectClass=*)(%s=%s))",
+        LdapFilterEncoder.escapeFilterValue(this.getUserSearchAttributeName()),
+        LdapFilterEncoder.escapeFilterValue(userPrincipalName));
+    NamingEnumeration<SearchResult> answer = ldapContext.search(searchBase, searchFilter,
         searchCtls);
 
     while (answer.hasMoreElements()) {

@@ -23,7 +23,7 @@
     <parent>
         <artifactId>zeppelin-interpreter-parent</artifactId>
         <groupId>org.apache.zeppelin</groupId>
-        <version>0.12.0.3-4.5.0-2</version>
+        <version>0.12.0.4-4.6.0-0-SNAPSHOT</version>
         <relativePath>../zeppelin-interpreter-parent/pom.xml</relativePath>
     </parent>
 
@@ -35,9 +35,28 @@
         <!--library versions-->
         <interpreter.name>livy</interpreter.name>
         <commons.exec.version>1.3</commons.exec.version>
-        <spring.web.version>4.3.0.RELEASE</spring.web.version>
+        <spring.version>5.3.39</spring.version>
         <spring.security.kerberosclient>1.0.1.RELEASE</spring.security.kerberosclient>
     </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>org.springframework</groupId>
+                <artifactId>spring-framework-bom</artifactId>
+                <version>${spring.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>org.springframework.security</groupId>
+                <artifactId>spring-security-bom</artifactId>
+                <version>5.7.14</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
 
     <dependencies>
         <dependency>
@@ -70,7 +89,7 @@
         <dependency>
             <groupId>org.springframework</groupId>
             <artifactId>spring-web</artifactId>
-            <version>${spring.web.version}</version>
+            <version>${spring.version}</version>
         </dependency>
 
         <dependency>
