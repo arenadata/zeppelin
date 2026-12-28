@@ -20,6 +20,7 @@ package org.apache.zeppelin.realm;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -41,8 +42,53 @@ import javax.naming.directory.BasicAttributes;
 import javax.naming.directory.SearchControls;
 import javax.naming.directory.SearchResult;
 import javax.naming.ldap.LdapContext;
+import javax.naming.ldap.LdapName;
 
 class LdapRealmTest {
+  @Test
+  void userDnPreservesIndividualComponentsAndCompleteNames() throws NamingException {
+    LdapRealm realm = new LdapRealm();
+    LdapGroupRealm groupRealm = new LdapGroupRealm();
+    String template = "uid={0},ou=People,dc=example";
+    realm.setUserDnTemplate(template);
+    realm.setMemberAttributeValueTemplate(template);
+    groupRealm.setUserDnTemplate(template);
+    assertEquals(template, groupRealm.getUserDnTemplate());
+    for (String name : new String[]{"Doe, John", " First+Last ", "A$B", "A\\B", "Пётр"}) {
+      LdapName dn = new LdapName(realm.getUserDn(name));
+      assertEquals(3, dn.size());
+      assertEquals(name, dn.getRdn(2).getValue());
+      assertEquals(dn, new LdapName(realm.getUserDnForSearch(name)));
+      assertEquals(dn, new LdapName(groupRealm.getUserDn(name)));
+    }
+    String complete = "uid=alice,dc=example";
+    realm.setUserDnTemplate("{0}");
+    groupRealm.setUserDnTemplate("{0}");
+    realm.setMemberAttributeValueTemplate("{0}");
+    assertEquals(complete, realm.getUserDn(complete));
+    assertEquals(complete, groupRealm.getUserDn(complete));
+    assertEquals(complete, realm.getUserDnForSearch(complete));
+  }
+
+  @Test
+  void userSearchSeparatesDnAndFilterArguments() throws NamingException {
+    LdapRealm realm = new LdapRealm();
+    LdapContextFactory factory = mock(LdapContextFactory.class);
+    LdapContext ctx = mock(LdapContext.class);
+    realm.setContextFactory(factory);
+    realm.setUserSearchBase("ou={0},dc=example");
+    realm.setUserSearchFilter("(uid={0})");
+    when(factory.getSystemLdapContext()).thenReturn(ctx);
+    NamingEnumeration<SearchResult> results = mock(NamingEnumeration.class);
+    SearchResult entry = new SearchResult(null, null, null);
+    entry.setNameInNamespace("uid=alice,dc=example");
+    when(results.hasMore()).thenReturn(true);
+    when(results.next()).thenReturn(entry);
+    when(ctx.search(eq("ou=Doe\\, Jane,dc=example"), eq("(uid={0})"),
+        eq(new Object[]{"Doe, Jane"}), any(SearchControls.class))).thenReturn(results);
+    assertEquals("uid=alice,dc=example", realm.getUserDn("Doe, Jane"));
+  }
+
   @Test
   void testGetUserDn() {
     LdapRealm realm = new LdapRealm();

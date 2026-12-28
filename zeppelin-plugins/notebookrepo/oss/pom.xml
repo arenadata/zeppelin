@@ -24,7 +24,7 @@
     <parent>
         <artifactId>zengine-plugins-parent</artifactId>
         <groupId>org.apache.zeppelin</groupId>
-        <version>0.12.0.3-4.5.0-2</version>
+        <version>0.12.0.4-4.6.0-0-SNAPSHOT</version>
         <relativePath>../../../zeppelin-plugins</relativePath>
     </parent>
 
@@ -34,9 +34,24 @@
     <description>NotebookRepo implementation based on Aliyun OSS</description>
 
     <properties>
-        <oss.version>3.8.0</oss.version>
+        <oss.version>3.17.4</oss.version>
         <plugin.name>NotebookRepo/OSSNotebookRepo</plugin.name>
     </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>com.aliyun</groupId>
+                <artifactId>aliyun-java-sdk-core</artifactId>
+                <version>4.7.10</version>
+            </dependency>
+            <dependency>
+                <groupId>org.bouncycastle</groupId>
+                <artifactId>bcprov-jdk18on</artifactId>
+                <version>1.86</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
 
     <dependencies>
         <dependency>
